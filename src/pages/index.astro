@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SiteHeader } from '../components/SiteHeader';
+import { HeroSection } from '../components/HeroSection';
+import { AboutSection } from '../components/AboutSection';
+import { EducationSection } from '../components/EducationSection';
+import { HobbySection } from '../components/HobbySection';
+import { GitHubContributionsSection } from '../components/GitHubContributionsSection';
+import { ProjectsSection } from '../components/ProjectsSection';
+import { RoadmapSection } from '../components/RoadmapSection';
+import { ContactSection } from '../components/ContactSection';
+import { SiteFooter } from '../components/SiteFooter';
+---
+
+<Layout>
+  <SiteHeader client:load />
+
+  <main id="main">
+    <HeroSection client:load />
+    <div data-scroll-3d="tilt-left">
+      <AboutSection />
+    </div>
+    <div data-scroll-3d="zoom-depth">
+      <EducationSection />
+    </div>
+    <HobbySection client:idle />
+    <div data-scroll-3d="flip-up">
+      <GitHubContributionsSection client:visible />
+    </div>
+    <ProjectsSection client:idle />
+    <div data-scroll-3d="tilt-right">
+      <RoadmapSection />
+    </div>
+    <div data-scroll-3d="zoom-depth">
+      <ContactSection client:visible />
+    </div>
+  </main>
+
+  <SiteFooter />
+</Layout>

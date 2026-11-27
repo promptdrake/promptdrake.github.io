@@ -1,0 +1,371 @@
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@cloudflare/kumo/styles/tailwind";
+@import "tailwindcss";
+
+@source "../../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}";
+
+@theme {
+  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Unbounded Variable", "Space Grotesk Variable", ui-sans-serif,
+    sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    background-color: var(--color-kumo-canvas);
+    overflow-x: clip;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-kumo-line) var(--color-kumo-canvas);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-kumo-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-kumo-line);
+    border-radius: 9999px;
+    border: 2px solid var(--color-kumo-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-kumo-brand);
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-kumo-canvas);
+    color: var(--text-color-kumo-default);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a[href] {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: color-mix(
+      in oklch,
+      var(--color-kumo-brand) 28%,
+      transparent
+    );
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-kumo-focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .card-lift {
+    transition: transform var(--default-transition-duration) var(--ease-out);
+  }
+
+  .card-lift:hover {
+    transform: translateY(-2px);
+  }
+
+  .theme-dark-icon {
+    display: none;
+  }
+
+  [data-mode="dark"] .theme-light-icon {
+    display: none;
+  }
+
+  [data-mode="dark"] .theme-dark-icon {
+    display: block;
+  }
+
+  .project-stack-item {
+    position: sticky;
+    top: var(--stack-top-mobile, 4.5rem);
+    z-index: var(--stack-z, 1);
+  }
+
+  .project-stack-card {
+    will-change: opacity, transform;
+    transition:
+      opacity 600ms var(--ease-out),
+      transform 600ms var(--ease-out);
+  }
+
+  .project-stack.is-ready .project-stack-card {
+    opacity: 0;
+    transform: translateY(36px) scale(0.985);
+  }
+
+  .project-stack.is-ready .project-stack-card.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (min-width: 768px) {
+    .project-stack-item {
+      top: var(--stack-top-desktop, 5rem);
+    }
+  }
+
+  .word-reveal-ready .word-reveal-word {
+    display: inline-block;
+  }
+
+  .word-reveal-ready .word-reveal-word > span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.45em) rotate(2deg);
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 500ms var(--ease-out);
+    transition-delay: calc(var(--word-index, 0) * 45ms);
+    will-change: opacity, transform;
+  }
+
+  .word-reveal-ready.is-revealed .word-reveal-word > span {
+    opacity: 1;
+    transform: none;
+  }
+
+  .word-reveal-ready.is-morphed .word-reveal-word > span {
+    animation: word-morph 750ms var(--ease-out) both;
+    animation-delay: calc(var(--word-index, 0) * 22ms);
+  }
+
+  .hobby-stage {
+    perspective: 1600px;
+    perspective-origin: center;
+  }
+
+  .hobby-card {
+    backface-visibility: hidden;
+    transform-style: preserve-3d;
+    will-change: opacity, transform;
+    transition:
+      opacity 650ms var(--ease-out),
+      transform 900ms var(--ease-out);
+  }
+
+  @keyframes word-morph {
+    0% {
+      opacity: 1;
+      transform: none;
+      color: inherit;
+    }
+    35% {
+      opacity: 1;
+      transform: translateY(-0.12em) rotate(-2.5deg) scale(1.05);
+      color: var(--text-color-kumo-brand);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+      color: inherit;
+    }
+  }
+
+  .timeline-rail::before {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 0.375rem;
+    width: 1px;
+    background-color: var(--color-kumo-hairline);
+  }
+
+  .timeline-rail::after {
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 0.375rem;
+    width: 1px;
+    background-color: var(--color-kumo-brand);
+    transform: scaleY(var(--rail-progress, 0));
+    transform-origin: top;
+  }
+
+  .reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 600ms var(--ease-out),
+      transform 600ms var(--ease-out);
+  }
+
+  .reveal-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-scroll-3d],
+  [data-scroll-3d-hero] {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .reveal-ready [data-scroll-3d] {
+    opacity: var(--scroll-3d-opacity, 0);
+  }
+
+  [data-scroll-3d] {
+    transform: perspective(900px)
+      translate3d(var(--scroll-3d-x, 0px), var(--scroll-3d-y, 0px), 0)
+      rotateX(var(--scroll-3d-rx, 0deg))
+      rotateY(var(--scroll-3d-ry, 0deg))
+      scale(var(--scroll-3d-scale, 1));
+    transition:
+      opacity 140ms linear,
+      transform 90ms linear;
+  }
+
+  @keyframes hero-img-flip {
+    0% {
+      opacity: 0;
+      transform: perspective(900px) rotateY(-75deg) scale(0.92);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(900px) rotateY(0deg) scale(1);
+    }
+  }
+
+  .hero-img-flip {
+    animation: hero-img-flip 420ms var(--ease-out) both;
+    transform-style: preserve-3d;
+  }
+
+  @keyframes hero-grid-drift {
+    0% {
+      background-position: 0 0, 0 0;
+    }
+    100% {
+      background-position: 44px 44px, 44px 44px;
+    }
+  }
+
+  .hero-3d-grid {
+    background-image:
+      linear-gradient(to right, var(--color-kumo-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-kumo-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    transform: perspective(800px)
+      rotateX(var(--cursor-rx, 12deg))
+      rotateY(var(--cursor-ry, 0deg))
+      scale(1.12);
+    transition: transform 180ms var(--ease-out);
+    animation: hero-grid-drift 10s linear infinite;
+    will-change: transform, background-position;
+  }
+
+  [data-mode="dark"] .hero-3d-grid {
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in oklch, var(--color-kumo-strong) 18%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklch, var(--color-kumo-strong) 18%, transparent) 1px,
+        transparent 1px
+      );
+  }
+
+  [data-scroll-3d-hero] {
+    transform: perspective(900px)
+      translate3d(0, var(--hero-3d-y, 0px), 0)
+      rotateX(var(--hero-3d-rx, 0deg))
+      rotateY(var(--hero-3d-ry, 0deg));
+    transition: transform 90ms linear;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-lift,
+    .card-lift:hover {
+      transition: none;
+      transform: none;
+    }
+
+    .reveal-ready [data-reveal] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .project-stack-card,
+    .project-stack.is-ready .project-stack-card {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .word-reveal-ready .word-reveal-word > span,
+    .word-reveal-ready.is-morphed .word-reveal-word > span {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      animation: none;
+    }
+
+    .hobby-card {
+      transition: none;
+    }
+
+    [data-scroll-3d],
+    [data-scroll-3d-hero] {
+      transform: none;
+      transition: none;
+      will-change: auto;
+    }
+  }
+}

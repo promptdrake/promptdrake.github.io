@@ -1,0 +1,314 @@
+<div
+  class="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 w-full"
+  aria-hidden="true"
+>
+  <div
+    data-scroll-progress
+    class="h-full bg-kumo-brand"
+    style="width: 0%"
+  ></div>
+</div>
+
+<script>
+  (() => {
+    const root = document.documentElement;
+    const items = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-reveal]'),
+    );
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    );
+
+    if ('IntersectionObserver' in window && !reducedMotion.matches) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+      );
+
+      for (const item of items) {
+        if (item.getBoundingClientRect().top < window.innerHeight * 0.9) {
+          item.classList.add('is-visible');
+        } else {
+          observer.observe(item);
+        }
+      }
+
+      root.classList.add('reveal-ready');
+    }
+
+    if ('IntersectionObserver' in window && !reducedMotion.matches) {
+      const wordTargets = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-word-reveal]'),
+      );
+
+      for (const target of wordTargets) {
+        if (target.children.length > 0) continue;
+
+        const text = (target.textContent ?? '').replace(/\s+/g, ' ').trim();
+        if (!text) continue;
+
+        const words = text.split(' ');
+        target.setAttribute('aria-label', text);
+        target.textContent = '';
+
+        words.forEach((word, index) => {
+          if (index > 0) target.append(document.createTextNode(' '));
+          const wrapper = document.createElement('span');
+          wrapper.className = 'word-reveal-word';
+          wrapper.style.setProperty('--word-index', String(index));
+          const inner = document.createElement('span');
+          inner.textContent = word;
+          wrapper.append(inner);
+          target.append(wrapper);
+        });
+
+        target.classList.add('word-reveal-ready');
+        let morphTimer = 0;
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                target.classList.add('is-revealed');
+                window.clearTimeout(morphTimer);
+                morphTimer = window.setTimeout(
+                  () => target.classList.add('is-morphed'),
+                  650 + words.length * 45,
+                );
+              } else {
+                window.clearTimeout(morphTimer);
+                target.classList.remove('is-revealed', 'is-morphed');
+              }
+            }
+          },
+          { threshold: 0.2, rootMargin: '0px 0px -10% 0px' },
+        );
+
+        observer.observe(target);
+      }
+    }
+
+    const progressBar = document.querySelector<HTMLElement>(
+      '[data-scroll-progress]',
+    );
+    const rail = document.querySelector<HTMLElement>('[data-timeline]');
+    const scroll3dItems = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-scroll-3d]'),
+    );
+    const hero3d = document.querySelector<HTMLElement>('[data-scroll-3d-hero]');
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const scrollMax =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const progress =
+        scrollMax > 0
+          ? Math.min(1, Math.max(0, window.scrollY / scrollMax))
+          : 0;
+
+      if (progressBar) {
+        progressBar.style.width = `${progress * 100}%`;
+      }
+
+      if (rail) {
+        const rect = rail.getBoundingClientRect();
+        const railProgress = Math.min(
+          1,
+          Math.max(
+            0,
+            (window.innerHeight * 0.78 - rect.top) / Math.max(rect.height, 1),
+          ),
+        );
+        rail.style.setProperty('--rail-progress', String(railProgress));
+      }
+
+      if (!reducedMotion.matches) {
+        if (hero3d) {
+          const heroProgress = Math.min(
+            1,
+            Math.max(0, window.scrollY / Math.max(window.innerHeight * 0.75, 1)),
+          );
+          hero3d.style.setProperty(
+            '--hero-3d-y',
+            `${(heroProgress * -36).toFixed(2)}px`,
+          );
+          hero3d.style.setProperty(
+            '--hero-3d-rx',
+            `${(heroProgress * 14).toFixed(2)}deg`,
+          );
+          hero3d.style.setProperty(
+            '--hero-3d-ry',
+            `${(heroProgress * -10).toFixed(2)}deg`,
+          );
+        }
+
+        const vh = window.innerHeight || 1;
+        for (const el of scroll3dItems) {
+          const rect = el.getBoundingClientRect();
+          const enter = Math.min(
+            1,
+            Math.max(0, (vh - rect.top) / (vh * 0.7)),
+          );
+          const remaining = 1 - enter;
+          const mode = el.getAttribute('data-scroll-3d');
+
+          let x = 0;
+          let y = remaining * 36;
+          let rx = remaining * 14;
+          let ry = 0;
+          let scale = 1 - remaining * 0.05;
+
+          if (mode === 'tilt-left') {
+            x = remaining * -28;
+            ry = remaining * 12;
+            rx = remaining * 6;
+          } else if (mode === 'tilt-right') {
+            x = remaining * 28;
+            ry = remaining * -12;
+            rx = remaining * 6;
+          } else if (mode === 'flip-up') {
+            rx = remaining * 20;
+            y = remaining * 48;
+            scale = 1 - remaining * 0.07;
+          } else if (mode === 'zoom-depth') {
+            rx = remaining * -12;
+            scale = 1 - remaining * 0.1;
+            y = remaining * 24;
+          }
+
+          const opacity = Math.min(1, enter * 1.35);
+
+          el.style.setProperty('--scroll-3d-opacity', opacity.toFixed(3));
+          el.style.setProperty('--scroll-3d-x', `${x.toFixed(2)}px`);
+          el.style.setProperty('--scroll-3d-y', `${y.toFixed(2)}px`);
+          el.style.setProperty('--scroll-3d-rx', `${rx.toFixed(2)}deg`);
+          el.style.setProperty('--scroll-3d-ry', `${ry.toFixed(2)}deg`);
+          el.style.setProperty('--scroll-3d-scale', scale.toFixed(4));
+        }
+      }
+    };
+
+    const heroBg = document.querySelector<HTMLElement>('[data-hero-3d-bg]');
+    if (heroBg && !reducedMotion.matches) {
+      window.addEventListener(
+        'mousemove',
+        (event) => {
+          const nx = event.clientX / Math.max(window.innerWidth, 1) - 0.5;
+          const ny = event.clientY / Math.max(window.innerHeight, 1) - 0.5;
+          heroBg.style.setProperty('--cursor-rx', `${(12 - ny * 16).toFixed(2)}deg`);
+          heroBg.style.setProperty('--cursor-ry', `${(nx * 18).toFixed(2)}deg`);
+        },
+        { passive: true },
+      );
+    }
+
+    const particleCanvas = document.querySelector<HTMLCanvasElement>(
+      '[data-hero-particles]',
+    );
+    if (particleCanvas && !reducedMotion.matches) {
+      const ctx = particleCanvas.getContext('2d');
+      if (ctx) {
+        const particles = Array.from({ length: 38 }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          z: 0.4 + Math.random() * 0.9,
+          vx: (Math.random() - 0.5) * 0.0004,
+          vy: (Math.random() - 0.5) * 0.0004,
+          size: 1.5 + Math.random() * 2.2,
+        }));
+        let mouseX = 0.5;
+        let mouseY = 0.5;
+
+        window.addEventListener(
+          'mousemove',
+          (event) => {
+            mouseX = event.clientX / Math.max(window.innerWidth, 1);
+            mouseY = event.clientY / Math.max(window.innerHeight, 1);
+          },
+          { passive: true },
+        );
+
+        const resizeCanvas = () => {
+          const rect = particleCanvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          particleCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+          particleCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const drawParticles = () => {
+          const rect = particleCanvas.getBoundingClientRect();
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
+          const nodeColor = isDark ? 'rgba(255, 255, 255, 0.42)' : 'rgba(15, 23, 42, 0.32)';
+          const lineBase = isDark ? '255, 255, 255' : '15, 23, 42';
+
+          const points = particles.map((p) => {
+            p.x = (p.x + p.vx + 1) % 1;
+            p.y = (p.y + p.vy + 1) % 1;
+            return {
+              x: p.x * w + (mouseX - 0.5) * 28 * p.z,
+              y: p.y * h + (mouseY - 0.5) * 28 * p.z,
+              r: p.size * p.z,
+            };
+          });
+
+          const maxDist = 135;
+          for (let i = 0; i < points.length; i++) {
+            const a = points[i];
+            for (let j = i + 1; j < points.length; j++) {
+              const b = points[j];
+              const dx = a.x - b.x;
+              const dy = a.y - b.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < maxDist) {
+                const alpha = (1 - dist / maxDist) * (isDark ? 0.22 : 0.16);
+                ctx.strokeStyle = `rgba(${lineBase}, ${alpha.toFixed(3)})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+          }
+
+          ctx.fillStyle = nodeColor;
+          for (const pt of points) {
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          window.requestAnimationFrame(drawParticles);
+        };
+
+        window.requestAnimationFrame(drawParticles);
+      }
+    }
+
+    const schedule = () => {
+      if (!frame) {
+        frame = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+  })();
+</script>
